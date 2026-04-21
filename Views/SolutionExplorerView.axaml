@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaStudio.ViewModels"
+             x:Class="AvaloniaStudio.Views.SolutionExplorerView"
+             x:DataType="vm:MainWindowViewModel"
+             Background="#F5F5F5">
+
+    <Border BorderBrush="#D0D0D0" BorderThickness="0,0,1,0">
+        <DockPanel>
+
+            <!-- Header -->
+            <Border DockPanel.Dock="Top" Background="#F5F5F5" Height="26"
+                    BorderBrush="#D0D0D0" BorderThickness="0,0,0,1">
+                <DockPanel Margin="8,0">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
+                                VerticalAlignment="Center" Spacing="8">
+                        <TextBlock Text="▼" Foreground="#888888" FontSize="9"
+                                   VerticalAlignment="Center" Cursor="Hand"/>
+                        <TextBlock Text="✕" Foreground="#888888" FontSize="9"
+                                   VerticalAlignment="Center" Cursor="Hand"/>
+                    </StackPanel>
+                    <TextBlock Text="Solution" FontSize="12" FontWeight="SemiBold"
+                               Foreground="#1E1E1E" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Border>
+
+            <!-- Tree -->
+            <ScrollViewer Background="Transparent"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Auto">
+                <TreeView ItemsSource="{Binding SolutionTree}"
+                          Background="Transparent" Margin="4,4,4,4">
+                    <TreeView.ItemTemplate>
+                        <TreeDataTemplate ItemsSource="{Binding Children}">
+                            <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,1">
+                                <TextBlock Text="{Binding Icon}" FontSize="12"
+                                           VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding Name}" FontSize="12"
+                                           Foreground="#1E1E1E" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding Badge}" FontSize="11"
+                                           Foreground="#888888" VerticalAlignment="Center"
+                                           IsVisible="{Binding HasBadge}"/>
+                            </StackPanel>
+                        </TreeDataTemplate>
+                    </TreeView.ItemTemplate>
+                </TreeView>
+            </ScrollViewer>
+
+        </DockPanel>
+    </Border>
+</UserControl>

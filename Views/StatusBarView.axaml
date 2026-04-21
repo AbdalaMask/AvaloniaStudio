@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AvaloniaStudio.Views.StatusBarView"
+             Background="#F5F5F5"
+             Height="22">
+
+    <Border BorderBrush="#D0D0D0" BorderThickness="0,1,0,0" Background="#F5F5F5">
+        <DockPanel Margin="8,0">
+
+            <!-- Right side -->
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
+                        VerticalAlignment="Center" Spacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Text="⚠" Foreground="#B8860B" FontSize="11"/>
+                    <TextBlock Text="1 Warnings" Foreground="#B8860B" FontSize="11"/>
+                </StackPanel>
+                <TextBlock Text="Workspace ready. Restore, build, and test are available."
+                           Foreground="#666666" FontSize="11" VerticalAlignment="Center"/>
+                <TextBlock Text="▾" Foreground="#666666" FontSize="10"
+                           VerticalAlignment="Center" Cursor="Hand"/>
+            </StackPanel>
+
+            <!-- Left side -->
+            <TextBlock Text="net10.0 | Solution | 1 project"
+                       Foreground="#666666" FontSize="11"
+                       VerticalAlignment="Center"/>
+
+        </DockPanel>
+    </Border>
+</UserControl>

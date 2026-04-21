@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AvaloniaStudio.Views.ToolbarView"
+             Background="#F5F5F5"
+             Height="32">
+
+    <Border BorderBrush="#D0D0D0" BorderThickness="0,0,0,1" Background="#F5F5F5">
+        <DockPanel Margin="6,0">
+
+            <!-- Right: workspace status -->
+            <TextBlock DockPanel.Dock="Right"
+                       Text="Workspace ready. Restore, build, and test are available."
+                       Foreground="#666666" FontSize="11"
+                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+
+            <!-- Left: buttons and combos -->
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="3">
+
+                <Button Content="Build" Classes="toolbar-btn build"/>
+                <Button Content="Run"   Classes="toolbar-btn run"/>
+                <Button Content="Debug" Classes="toolbar-btn"/>
+
+                <Rectangle Width="1" Fill="#C8C8C8" Margin="3,6"/>
+
+                <TextBlock Text="Config:" Foreground="#555555" FontSize="12"
+                           VerticalAlignment="Center" Margin="0,0,3,0"/>
+                <ComboBox SelectedIndex="0" Classes="toolbar-combo" MinWidth="75">
+                    <ComboBoxItem>Debug</ComboBoxItem>
+                    <ComboBoxItem>Release</ComboBoxItem>
+                </ComboBox>
+
+                <Rectangle Width="1" Fill="#C8C8C8" Margin="3,6"/>
+
+                <TextBlock Text="Startup:" Foreground="#555555" FontSize="12"
+                           VerticalAlignment="Center" Margin="0,0,3,0"/>
+                <ComboBox SelectedIndex="0" Classes="toolbar-combo" MinWidth="175">
+                    <ComboBoxItem>AvaloniaChess  net10.0</ComboBoxItem>
+                </ComboBox>
+
+            </StackPanel>
+        </DockPanel>
+    </Border>
+</UserControl>

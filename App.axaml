@@ -1,0 +1,23 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:AvaloniaStudio"
+             xmlns:conv="using:AvaloniaStudio.Converters"
+             x:Class="AvaloniaStudio.App"
+             RequestedThemeVariant="Light">
+
+    <Application.DataTemplates>
+        <local:ViewLocator/>
+    </Application.DataTemplates>
+
+    <Application.Resources>
+        <conv:BoolToBgConverter x:Key="BoolToBgConverter"/>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme/>
+          <DockFluentTheme />
+        <StyleInclude Source="avares://AvaloniaStudio/Styles/StudioStyles.axaml"/>
+        <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
+
+    </Application.Styles>
+</Application>

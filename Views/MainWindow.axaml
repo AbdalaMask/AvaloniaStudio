@@ -1,0 +1,29 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:AvaloniaStudio.ViewModels"
+        xmlns:views="using:AvaloniaStudio.Views"
+        xmlns:dock="using:Dock.Avalonia.Controls"
+        x:Class="AvaloniaStudio.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Avalonia Studio"
+        Width="1280" Height="800"
+        Background="#F5F5F5"
+        FontFamily="Segoe UI, SF Pro Text, Inter, sans-serif">
+
+    <DockPanel>
+
+        <!-- Toolbar -->
+        <views:ToolbarView DockPanel.Dock="Top"/>
+
+        <!-- Status Bar -->
+        <views:StatusBarView DockPanel.Dock="Bottom"/>
+
+        <!-- Dock Layout -->
+        <dock:DockControl x:Name="DockControl"
+                          Layout="{Binding DockLayout}"
+                          InitializeLayout="True"
+                          InitializeFactory="True"/>
+
+    </DockPanel>
+</Window>

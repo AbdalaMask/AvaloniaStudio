@@ -1,0 +1,10 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaStudio.ViewModels"
+             x:Class="AvaloniaStudio.Views.XamlEditorView"
+             x:DataType="vm:MainWindowViewModel">
+    <Grid Background="#1E1E1E">
+        <!-- Line numbers + editor -->
+        <ContentControl x:Name="EditorHost"/>
+    </Grid>
+</UserControl>
