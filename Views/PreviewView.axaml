@@ -2,80 +2,108 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AvaloniaStudio.Views.PreviewView"
              Background="#F0F0F0">
+
     <Grid RowDefinitions="Auto,*">
 
-        <!-- Transform Toolbar -->
+        <!-- ══ Toolbar ══ -->
         <Border Grid.Row="0" Background="#F5F5F5"
-                BorderBrush="#D0D0D0" BorderThickness="0,0,0,1"
-                Padding="4,2">
+                BorderBrush="#D0D0D0" BorderThickness="0,0,0,1" Padding="4,3">
             <WrapPanel Orientation="Horizontal">
 
-                <!-- Zoom -->
-                <StackPanel Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
-                    <Button x:Name="BtnZoomOut"  Content="🔍−" ToolTip.Tip="تصغير"
-                            Classes="prev-btn" Click="OnZoomOut"/>
+                <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                    <Button x:Name="BtnZoomOut"   Content="🔍−" ToolTip.Tip="تصغير"  Classes="prev-btn" Click="OnZoomOut"/>
                     <Border Background="#E8E8E8" CornerRadius="3" Padding="6,2" VerticalAlignment="Center">
-                        <TextBlock x:Name="ZoomLabel" Text="100%" FontSize="11"
-                                   Foreground="#333" VerticalAlignment="Center" MinWidth="36"
-                                   TextAlignment="Center"/>
+                        <TextBlock x:Name="ZoomLabel" Text="100%" FontSize="11" Foreground="#333"
+                                   MinWidth="36" TextAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
-                    <Button x:Name="BtnZoomIn"   Content="🔍+" ToolTip.Tip="تكبير"
-                            Classes="prev-btn" Click="OnZoomIn"/>
-                    <Button x:Name="BtnZoomReset" Content="⊡" ToolTip.Tip="إعادة الحجم الأصلي"
-                            Classes="prev-btn" Click="OnZoomReset"/>
+                    <Button x:Name="BtnZoomIn"    Content="🔍+" ToolTip.Tip="تكبير"   Classes="prev-btn" Click="OnZoomIn"/>
+                    <Button x:Name="BtnZoomReset" Content="⊡"   ToolTip.Tip="إعادة"  Classes="prev-btn" Click="OnZoomReset"/>
                 </StackPanel>
 
                 <Rectangle Width="1" Fill="#C8C8C8" Margin="4,4"/>
 
-                <!-- Rotation -->
-                <StackPanel Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
-                    <Button x:Name="BtnRotateL" Content="↺" ToolTip.Tip="دوران يسار 90°"
-                            Classes="prev-btn" Click="OnRotateLeft"/>
+                <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                    <Button Content="↺" ToolTip.Tip="دوران يسار 90°"  Classes="prev-btn" Click="OnCanvasRotateLeft"/>
                     <Border Background="#E8E8E8" CornerRadius="3" Padding="6,2" VerticalAlignment="Center">
-                        <TextBlock x:Name="RotateLabel" Text="0°" FontSize="11"
-                                   Foreground="#333" VerticalAlignment="Center" MinWidth="28"
-                                   TextAlignment="Center"/>
+                        <TextBlock x:Name="CanvasRotateLabel" Text="0°" FontSize="11" Foreground="#333"
+                                   MinWidth="28" TextAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
-                    <Button x:Name="BtnRotateR" Content="↻" ToolTip.Tip="دوران يمين 90°"
-                            Classes="prev-btn" Click="OnRotateRight"/>
+                    <Button Content="↻" ToolTip.Tip="دوران يمين 90°"  Classes="prev-btn" Click="OnCanvasRotateRight"/>
                 </StackPanel>
 
                 <Rectangle Width="1" Fill="#C8C8C8" Margin="4,4"/>
 
-                <!-- Flip -->
-                <StackPanel Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
-                    <Button x:Name="BtnFlipH" Content="⇔" ToolTip.Tip="انعكاس أفقي"
-                            Classes="prev-btn" Click="OnFlipH"/>
-                    <Button x:Name="BtnFlipV" Content="⇕" ToolTip.Tip="انعكاس رأسي"
-                            Classes="prev-btn" Click="OnFlipV"/>
+                <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                    <Button x:Name="BtnFlipH" Content="⇔" ToolTip.Tip="انعكاس أفقي"  Classes="prev-btn" Click="OnCanvasFlipH"/>
+                    <Button x:Name="BtnFlipV" Content="⇕" ToolTip.Tip="انعكاس رأسي"  Classes="prev-btn" Click="OnCanvasFlipV"/>
                 </StackPanel>
 
                 <Rectangle Width="1" Fill="#C8C8C8" Margin="4,4"/>
-
-                <!-- Reset All -->
-                <Button x:Name="BtnResetAll" Content="↺ إعادة تعيين" ToolTip.Tip="إعادة تعيين كل التحويلات"
-                        Classes="prev-btn" Click="OnResetAll"/>
+                <Button Content="↺ إعادة تعيين" Classes="prev-btn" Click="OnCanvasResetAll"/>
 
             </WrapPanel>
         </Border>
 
-        <!-- Preview Area -->
+        <!-- ══ Preview Area + Transform Panel ══ -->
         <Grid Grid.Row="1">
+
+            <!-- Preview canvas -->
             <Border Background="#FFFFFF" Margin="8" CornerRadius="4"
                     BorderBrush="#E0E0E0" BorderThickness="1"
                     BoxShadow="0 1 4 0 #20000000">
-                <ScrollViewer x:Name="PreviewScroll"
-                              HorizontalScrollBarVisibility="Auto"
+                <ScrollViewer HorizontalScrollBarVisibility="Auto"
                               VerticalScrollBarVisibility="Auto"
-                              Background="#FFFFFF">
-                    <!-- Wrapper applies transforms -->
-                    <Border x:Name="TransformWrapper"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            Margin="16">
-                        <ContentControl x:Name="PreviewHost"
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Stretch"/>
+                              Background="#CBCBCB">
+                    <Border x:Name="CanvasWrapper"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Canvas x:Name="PreviewCanvas"
+                                Background="Transparent"
+                                MinWidth="500" MinHeight="400">
+
+                            <!-- ScrollViewer wraps the rendered control so full page is visible -->
+                            <ScrollViewer x:Name="PreviewScroll"
+                                          Canvas.Left="40" Canvas.Top="40"
+                                          HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Auto"
+                                          MaxWidth="1600" MaxHeight="1200"
+                                          ZIndex="1"
+                                          PointerPressed="OnScrollPointerPressed"
+                                          ContextRequested="OnOverlayContextRequested">
+                                <ContentControl x:Name="PreviewHost"/>
+                            </ScrollViewer>
+
+                            <!-- Transparent overlay — only for right-click context -->
+                            <Border x:Name="ClickOverlay"
+                                    Canvas.Left="40" Canvas.Top="40"
+                                    Background="Transparent"
+                                    ZIndex="5"
+                                    ContextRequested="OnOverlayContextRequested"
+                                    IsHitTestVisible="False"/>
+
+                            <!-- Selection border -->
+                            <Border x:Name="SelectionBorder"
+                                    IsVisible="False" IsHitTestVisible="False"
+                                    BorderBrush="#0078D4" BorderThickness="1.5"
+                                    Background="#100078D4" CornerRadius="1"/>
+
+                            <!-- 8 resize handles -->
+                            <Ellipse x:Name="HandleTL" Classes="sel-handle" Cursor="TopLeftCorner"
+                                     PointerPressed="OnHandlePressed" PointerMoved="OnHandleMoved" PointerReleased="OnHandleReleased"/>
+                            <Ellipse x:Name="HandleTM" Classes="sel-handle" Cursor="TopSide"
+                                     PointerPressed="OnHandlePressed" PointerMoved="OnHandleMoved" PointerReleased="OnHandleReleased"/>
+                            <Ellipse x:Name="HandleTR" Classes="sel-handle" Cursor="TopRightCorner"
+                                     PointerPressed="OnHandlePressed" PointerMoved="OnHandleMoved" PointerReleased="OnHandleReleased"/>
+                            <Ellipse x:Name="HandleML" Classes="sel-handle" Cursor="LeftSide"
+                                     PointerPressed="OnHandlePressed" PointerMoved="OnHandleMoved" PointerReleased="OnHandleReleased"/>
+                            <Ellipse x:Name="HandleMR" Classes="sel-handle" Cursor="RightSide"
+                                     PointerPressed="OnHandlePressed" PointerMoved="OnHandleMoved" PointerReleased="OnHandleReleased"/>
+                            <Ellipse x:Name="HandleBL" Classes="sel-handle" Cursor="BottomLeftCorner"
+                                     PointerPressed="OnHandlePressed" PointerMoved="OnHandleMoved" PointerReleased="OnHandleReleased"/>
+                            <Ellipse x:Name="HandleBM" Classes="sel-handle" Cursor="BottomSide"
+                                     PointerPressed="OnHandlePressed" PointerMoved="OnHandleMoved" PointerReleased="OnHandleReleased"/>
+                            <Ellipse x:Name="HandleBR" Classes="sel-handle" Cursor="BottomRightCorner"
+                                     PointerPressed="OnHandlePressed" PointerMoved="OnHandleMoved" PointerReleased="OnHandleReleased"/>
+                        </Canvas>
                     </Border>
                 </ScrollViewer>
             </Border>
@@ -88,16 +116,110 @@
                                TextWrapping="Wrap" FontFamily="Consolas, Courier New"/>
                 </ScrollViewer>
             </Border>
-        </Grid>
 
+            <!-- ══ Transform Panel — fixed top-right, shown on selection ══ -->
+            <Border x:Name="TransformPanel"
+                    IsVisible="False"
+                    HorizontalAlignment="Right" VerticalAlignment="Top"
+                    Margin="0,12,16,0"
+                    Background="#FFFFFF"
+                    BorderBrush="#C0C0C0" BorderThickness="1"
+                    CornerRadius="6"
+                    BoxShadow="0 2 8 0 #30000000"
+                    Padding="10,8"
+                    MinWidth="220"
+                    ZIndex="100">
+                <StackPanel Spacing="6">
+
+                    <!-- Header -->
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" x:Name="SelectedName"
+                                   Text="تحويل الكنترول" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="#1E1E1E" VerticalAlignment="Center"/>
+                        <Button DockPanel.Dock="Right" Content="✕" Classes="prev-btn"
+                                FontSize="10" Padding="4,2" Click="OnClosePanelClick"
+                                HorizontalAlignment="Right"/>
+                    </DockPanel>
+
+                    <Rectangle Height="1" Fill="#E0E0E0"/>
+
+                    <!-- ScaleX -->
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="ScaleX" FontSize="10" Foreground="#666"/>
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Slider x:Name="SliderScaleX" Minimum="-3" Maximum="3" Value="1"
+                                    Width="140" VerticalAlignment="Center"
+                                    ValueChanged="OnTransformSliderChanged"/>
+                            <TextBlock x:Name="LblScaleX" Text="1.0" FontSize="10" Width="30"
+                                       VerticalAlignment="Center" Foreground="#333"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- ScaleY -->
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="ScaleY" FontSize="10" Foreground="#666"/>
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Slider x:Name="SliderScaleY" Minimum="-3" Maximum="3" Value="1"
+                                    Width="140" VerticalAlignment="Center"
+                                    ValueChanged="OnTransformSliderChanged"/>
+                            <TextBlock x:Name="LblScaleY" Text="1.0" FontSize="10" Width="30"
+                                       VerticalAlignment="Center" Foreground="#333"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Rotation -->
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="دوران °" FontSize="10" Foreground="#666"/>
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Slider x:Name="SliderRotate" Minimum="0" Maximum="360" Value="0"
+                                    Width="140" VerticalAlignment="Center"
+                                    ValueChanged="OnTransformSliderChanged"/>
+                            <TextBlock x:Name="LblRotate" Text="0°" FontSize="10" Width="30"
+                                       VerticalAlignment="Center" Foreground="#333"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- SkewX -->
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="SkewX °" FontSize="10" Foreground="#666"/>
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Slider x:Name="SliderSkewX" Minimum="-80" Maximum="80" Value="0"
+                                    Width="140" VerticalAlignment="Center"
+                                    ValueChanged="OnTransformSliderChanged"/>
+                            <TextBlock x:Name="LblSkewX" Text="0°" FontSize="10" Width="30"
+                                       VerticalAlignment="Center" Foreground="#333"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- SkewY -->
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="SkewY °" FontSize="10" Foreground="#666"/>
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Slider x:Name="SliderSkewY" Minimum="-80" Maximum="80" Value="0"
+                                    Width="140" VerticalAlignment="Center"
+                                    ValueChanged="OnTransformSliderChanged"/>
+                            <TextBlock x:Name="LblSkewY" Text="0°" FontSize="10" Width="30"
+                                       VerticalAlignment="Center" Foreground="#333"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Rectangle Height="1" Fill="#E0E0E0"/>
+
+                    <Button Content="↺ إعادة تعيين" Classes="prev-btn"
+                            HorizontalAlignment="Right" Click="OnResetTransformClick"/>
+
+                </StackPanel>
+            </Border>
+
+        </Grid>
     </Grid>
 
     <UserControl.Styles>
         <Style Selector="Button.prev-btn">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="6,3"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="5,3"/>
+            <Setter Property="FontSize" Value="12"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="CornerRadius" Value="3"/>
         </Style>
@@ -106,6 +228,18 @@
         </Style>
         <Style Selector="Button.prev-btn:pressed">
             <Setter Property="Background" Value="#C8C8C8"/>
+        </Style>
+        <Style Selector="Ellipse.sel-handle">
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="Height" Value="10"/>
+            <Setter Property="Fill" Value="White"/>
+            <Setter Property="Stroke" Value="#0078D4"/>
+            <Setter Property="StrokeThickness" Value="2"/>
+            <Setter Property="IsVisible" Value="False"/>
+            <Setter Property="ZIndex" Value="10"/>
+        </Style>
+        <Style Selector="Ellipse.sel-handle:pointerover">
+            <Setter Property="Fill" Value="#0078D4"/>
         </Style>
     </UserControl.Styles>
 </UserControl>
