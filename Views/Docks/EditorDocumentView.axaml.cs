@@ -27,28 +27,19 @@ public partial class EditorDocumentView : UserControl
             if (editorView != null)
                 editorView.DataContext = _mainVm;
 
-            // Subscribe to editor text changes to keep doc content in sync
+            // Keep doc content in sync when user types
             _mainVm.EditorTextChanged += OnEditorTextChanged;
         }
-        LoadContent();
     }
 
     private void OnDataContextChanged(object? sender, EventArgs e)
     {
         _docVm = DataContext as EditorDocumentViewModel;
-        LoadContent();
-    }
-
-    private void LoadContent()
-    {
-        if (_mainVm != null && _docVm != null)
-            _mainVm.LoadDocumentContent(_docVm);
     }
 
     private void OnEditorTextChanged(string text)
     {
-        // Save current text back to the active doc
-        if (_docVm != null)
+        if (_docVm != null && _mainVm?.ActiveFilePath == _docVm.FilePath)
             _docVm.Content = text;
     }
 

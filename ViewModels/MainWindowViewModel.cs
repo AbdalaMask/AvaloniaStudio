@@ -54,6 +54,17 @@ public partial class MainWindowViewModel : ViewModelBase
         // Find the DocumentDock
         _documentDock = FindDocumentDock(DockLayout);
 
+        // Listen for active tab changes
+        if (_documentDock != null)
+            _documentDock.PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName == nameof(DocumentDock.ActiveDockable) &&
+                    _documentDock.ActiveDockable is EditorDocumentViewModel activeDoc)
+                {
+                    SwitchToDocument(activeDoc);
+                }
+            };
+
         OpenFile("DrillView.axaml", GetDrillViewXaml());
     }
 
@@ -312,6 +323,14 @@ public partial class MainWindowViewModel : ViewModelBase
     public void LoadDocumentContent(EditorDocumentViewModel doc)
     {
         if (EditorText == doc.Content) return;
+        ActiveFilePath = doc.FilePath;
+        EditorText = doc.Content;
+        EditorTextChanged?.Invoke(doc.Content);
+        UpdatePreview(doc.Content);
+    }
+
+    private void SwitchToDocument(EditorDocumentViewModel doc)
+    {
         ActiveFilePath = doc.FilePath;
         EditorText = doc.Content;
         EditorTextChanged?.Invoke(doc.Content);
