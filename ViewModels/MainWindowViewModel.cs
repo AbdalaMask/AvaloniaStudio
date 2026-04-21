@@ -1,12 +1,17 @@
 using Avalonia.Controls;
+using Avalonia.Platform.Storage;
 using AvaloniaStudio.Docking;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Dock.Model.Controls;
 using Dock.Model.Core;
 using Dock.Model.Mvvm.Controls;
+using AvaloniaStudio.ViewModels.Docks;
 using System;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace AvaloniaStudio.ViewModels;
 
@@ -25,6 +30,10 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private readonly XamlPreviewService _previewService = new();
     private readonly StudioDockFactory _dockFactory = new();
+    private DocumentDock? _documentDock;
+
+    // Reference to the main window for file dialogs
+    public static Window? MainWindowRef { get; set; }
 
     [ObservableProperty] private IRootDock? _dockLayout;
 
@@ -42,7 +51,22 @@ public partial class MainWindowViewModel : ViewModelBase
         DockLayout = _dockFactory.CreateLayout();
         _dockFactory.InitLayout(DockLayout);
 
+        // Find the DocumentDock
+        _documentDock = FindDocumentDock(DockLayout);
+
         OpenFile("DrillView.axaml", GetDrillViewXaml());
+    }
+
+    private DocumentDock? FindDocumentDock(IDockable? dockable)
+    {
+        if (dockable is DocumentDock dd) return dd;
+        if (dockable is IDock dock)
+            foreach (var child in dock.VisibleDockables ?? Enumerable.Empty<IDockable>())
+            {
+                var found = FindDocumentDock(child);
+                if (found != null) return found;
+            }
+        return null;
     }
 
     private string GetDrillViewXaml() => """
@@ -92,6 +116,113 @@ public partial class MainWindowViewModel : ViewModelBase
         </UserControl>
         """;
 
+    [RelayCommand]
+    private async Task OpenFilePicker()
+    {
+        if (MainWindowRef == null) return;
+        var files = await MainWindowRef.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "فتح صفحة XAML",
+            AllowMultiple = false,
+            FileTypeFilter = new[]
+            {
+                new FilePickerFileType("XAML Files") { Patterns = new[] { "*.axaml", "*.xaml" } },
+                new FilePickerFileType("All Files")  { Patterns = new[] { "*.*" } }
+            }
+        });
+
+        if (files.Count > 0)
+        {
+            var path = files[0].TryGetLocalPath();
+            if (path != null)
+            {
+                var content = await File.ReadAllTextAsync(path);
+                OpenFile(Path.GetFileName(path), content);
+            }
+        }
+    }
+
+    [RelayCommand]
+    private async Task OpenProject()
+    {
+        if (MainWindowRef == null) return;
+        var folders = await MainWindowRef.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = "فتح مشروع",
+            AllowMultiple = false
+        });
+
+        if (folders.Count > 0)
+        {
+            var folderPath = folders[0].TryGetLocalPath();
+            if (folderPath != null)
+                LoadProjectFromFolder(folderPath);
+        }
+    }
+
+    public void OpenSolutionFile(SolutionNode node)
+    {
+        if (node.FilePath != null && File.Exists(node.FilePath))
+        {
+            var content = File.ReadAllText(node.FilePath);
+            OpenFile(node.Name, content);
+        }
+    }
+
+    private void LoadProjectFromFolder(string folderPath)
+    {
+        SolutionTree.Clear();
+        var dirInfo = new DirectoryInfo(folderPath);
+        var root = new SolutionNode
+        {
+            Name = dirInfo.Name,
+            Icon = "⊞",
+            Badge = "(project)",
+            Children = BuildTree(dirInfo)
+        };
+        SolutionTree.Add(root);
+    }
+
+    private ObservableCollection<SolutionNode> BuildTree(DirectoryInfo dir)
+    {
+        var nodes = new ObservableCollection<SolutionNode>();
+
+        // Folders first
+        foreach (var sub in dir.GetDirectories().OrderBy(d => d.Name))
+        {
+            if (sub.Name.StartsWith(".") || sub.Name == "bin" || sub.Name == "obj") continue;
+            nodes.Add(new SolutionNode
+            {
+                Name = sub.Name,
+                Icon = "📁",
+                Children = BuildTree(sub)
+            });
+        }
+
+        // Files
+        foreach (var file in dir.GetFiles().OrderBy(f => f.Name))
+        {
+            nodes.Add(new SolutionNode
+            {
+                Name = file.Name,
+                Icon = GetFileIcon(file.Extension),
+                FilePath = file.FullName
+            });
+        }
+
+        return nodes;
+    }
+
+    private static string GetFileIcon(string ext) => ext.ToLower() switch
+    {
+        ".axaml" or ".xaml" => "📄",
+        ".cs"               => "📝",
+        ".csproj" or ".slnx" or ".sln" => "⚙",
+        ".json"             => "{}",
+        ".md"               => "📋",
+        _                   => "📄"
+    };
+
     public void NotifyEditorTextChanged(string text)
     {
         EditorText = text;
@@ -122,8 +253,50 @@ public partial class MainWindowViewModel : ViewModelBase
     public void OpenFile(string name, string content)
     {
         ActiveFilePath = name;
-        var existing = OpenTabs.FirstOrDefault(t => t.Name == name);
-        if (existing == null)
+
+        // Check if already open in dock
+        if (_documentDock?.VisibleDockables != null)
+        {
+            var existing = _documentDock.VisibleDockables
+                .OfType<EditorDocumentViewModel>()
+                .FirstOrDefault(d => d.Title == name);
+
+            if (existing != null)
+            {
+                // Just activate it and load content
+                _documentDock.ActiveDockable = existing;
+                existing.Content = content;
+                EditorText = content;
+                EditorTextChanged?.Invoke(content);
+                UpdatePreview(content);
+                return;
+            }
+        }
+
+        // Create new document tab
+        var doc = new EditorDocumentViewModel
+        {
+            Id = Guid.NewGuid().ToString(),
+            Title = name,
+            Content = content,
+            FilePath = name
+        };
+
+        if (_documentDock != null)
+        {
+            _dockFactory.AddDockable(_documentDock, doc);
+            _dockFactory.SetActiveDockable(doc);
+            _dockFactory.SetFocusedDockable(_documentDock, doc);
+        }
+
+        // Update shared editor state
+        EditorText = content;
+        EditorTextChanged?.Invoke(content);
+        UpdatePreview(content);
+
+        // Track in OpenTabs
+        var existing2 = OpenTabs.FirstOrDefault(t => t.Name == name);
+        if (existing2 == null)
         {
             foreach (var t in OpenTabs) t.IsActive = false;
             OpenTabs.Add(new TabItem { Name = name, IsActive = true });
@@ -131,11 +304,18 @@ public partial class MainWindowViewModel : ViewModelBase
         else
         {
             foreach (var t in OpenTabs) t.IsActive = false;
-            existing.IsActive = true;
+            existing2.IsActive = true;
         }
-        EditorText = content;
-        EditorTextChanged?.Invoke(content);
-        UpdatePreview(content);
+    }
+
+    // Called when a document tab becomes active — loads its content into the editor
+    public void LoadDocumentContent(EditorDocumentViewModel doc)
+    {
+        if (EditorText == doc.Content) return;
+        ActiveFilePath = doc.FilePath;
+        EditorText = doc.Content;
+        EditorTextChanged?.Invoke(doc.Content);
+        UpdatePreview(doc.Content);
     }
 
     private void LoadSampleSolution()
@@ -202,6 +382,8 @@ public class SolutionNode
     public string Name { get; set; } = "";
     public string Icon { get; set; } = "";
     public string Badge { get; set; } = "";
+    public string? FilePath { get; set; }
     public bool HasBadge => !string.IsNullOrEmpty(Badge);
+    public bool IsFile => FilePath != null;
     public ObservableCollection<SolutionNode> Children { get; set; } = new();
 }

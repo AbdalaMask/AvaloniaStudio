@@ -1,6 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaStudio.ViewModels"
              x:Class="AvaloniaStudio.Views.ToolbarView"
+             x:DataType="vm:MainWindowViewModel"
              Background="#F5F5F5"
              Height="32">
 
@@ -15,6 +17,13 @@
 
             <!-- Left: buttons and combos -->
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="3">
+
+                <Button Content="📄 فتح صفحة" Classes="toolbar-btn"
+                        Command="{Binding OpenFilePickerCommand}"/>
+                <Button Content="📂 فتح مشروع" Classes="toolbar-btn"
+                        Command="{Binding OpenProjectCommand}"/>
+
+                <Rectangle Width="1" Fill="#C8C8C8" Margin="3,6"/>
 
                 <Button Content="Build" Classes="toolbar-btn build"/>
                 <Button Content="Run"   Classes="toolbar-btn run"/>
