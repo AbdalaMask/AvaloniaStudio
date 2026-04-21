@@ -2,26 +2,110 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AvaloniaStudio.Views.PreviewView"
              Background="#F0F0F0">
-    <Grid>
-        <Border Background="#FFFFFF" Margin="8" CornerRadius="4"
-                BorderBrush="#E0E0E0" BorderThickness="1"
-                BoxShadow="0 1 4 0 #20000000">
-            <ScrollViewer HorizontalScrollBarVisibility="Auto"
-                          VerticalScrollBarVisibility="Auto"
-                          Background="#FFFFFF">
-                <ContentControl x:Name="PreviewHost"
-                                HorizontalAlignment="Stretch"
-                                VerticalAlignment="Stretch"
-                                Margin="8"/>
-            </ScrollViewer>
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Transform Toolbar -->
+        <Border Grid.Row="0" Background="#F5F5F5"
+                BorderBrush="#D0D0D0" BorderThickness="0,0,0,1"
+                Padding="4,2">
+            <WrapPanel Orientation="Horizontal">
+
+                <!-- Zoom -->
+                <StackPanel Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
+                    <Button x:Name="BtnZoomOut"  Content="🔍−" ToolTip.Tip="تصغير"
+                            Classes="prev-btn" Click="OnZoomOut"/>
+                    <Border Background="#E8E8E8" CornerRadius="3" Padding="6,2" VerticalAlignment="Center">
+                        <TextBlock x:Name="ZoomLabel" Text="100%" FontSize="11"
+                                   Foreground="#333" VerticalAlignment="Center" MinWidth="36"
+                                   TextAlignment="Center"/>
+                    </Border>
+                    <Button x:Name="BtnZoomIn"   Content="🔍+" ToolTip.Tip="تكبير"
+                            Classes="prev-btn" Click="OnZoomIn"/>
+                    <Button x:Name="BtnZoomReset" Content="⊡" ToolTip.Tip="إعادة الحجم الأصلي"
+                            Classes="prev-btn" Click="OnZoomReset"/>
+                </StackPanel>
+
+                <Rectangle Width="1" Fill="#C8C8C8" Margin="4,4"/>
+
+                <!-- Rotation -->
+                <StackPanel Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
+                    <Button x:Name="BtnRotateL" Content="↺" ToolTip.Tip="دوران يسار 90°"
+                            Classes="prev-btn" Click="OnRotateLeft"/>
+                    <Border Background="#E8E8E8" CornerRadius="3" Padding="6,2" VerticalAlignment="Center">
+                        <TextBlock x:Name="RotateLabel" Text="0°" FontSize="11"
+                                   Foreground="#333" VerticalAlignment="Center" MinWidth="28"
+                                   TextAlignment="Center"/>
+                    </Border>
+                    <Button x:Name="BtnRotateR" Content="↻" ToolTip.Tip="دوران يمين 90°"
+                            Classes="prev-btn" Click="OnRotateRight"/>
+                </StackPanel>
+
+                <Rectangle Width="1" Fill="#C8C8C8" Margin="4,4"/>
+
+                <!-- Flip -->
+                <StackPanel Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
+                    <Button x:Name="BtnFlipH" Content="⇔" ToolTip.Tip="انعكاس أفقي"
+                            Classes="prev-btn" Click="OnFlipH"/>
+                    <Button x:Name="BtnFlipV" Content="⇕" ToolTip.Tip="انعكاس رأسي"
+                            Classes="prev-btn" Click="OnFlipV"/>
+                </StackPanel>
+
+                <Rectangle Width="1" Fill="#C8C8C8" Margin="4,4"/>
+
+                <!-- Reset All -->
+                <Button x:Name="BtnResetAll" Content="↺ إعادة تعيين" ToolTip.Tip="إعادة تعيين كل التحويلات"
+                        Classes="prev-btn" Click="OnResetAll"/>
+
+            </WrapPanel>
         </Border>
-        <!-- Error overlay -->
-        <Border x:Name="ErrorOverlay" Background="#FFF8F8" IsVisible="False"
-                Margin="8" CornerRadius="4" BorderBrush="#F44747" BorderThickness="1">
-            <ScrollViewer Margin="8">
-                <TextBlock x:Name="ErrorText" Foreground="#CC0000" FontSize="12"
-                           TextWrapping="Wrap" FontFamily="Consolas, Courier New"/>
-            </ScrollViewer>
-        </Border>
+
+        <!-- Preview Area -->
+        <Grid Grid.Row="1">
+            <Border Background="#FFFFFF" Margin="8" CornerRadius="4"
+                    BorderBrush="#E0E0E0" BorderThickness="1"
+                    BoxShadow="0 1 4 0 #20000000">
+                <ScrollViewer x:Name="PreviewScroll"
+                              HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto"
+                              Background="#FFFFFF">
+                    <!-- Wrapper applies transforms -->
+                    <Border x:Name="TransformWrapper"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Margin="16">
+                        <ContentControl x:Name="PreviewHost"
+                                        HorizontalAlignment="Stretch"
+                                        VerticalAlignment="Stretch"/>
+                    </Border>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Error overlay -->
+            <Border x:Name="ErrorOverlay" Background="#FFF8F8" IsVisible="False"
+                    Margin="8" CornerRadius="4" BorderBrush="#F44747" BorderThickness="1">
+                <ScrollViewer Margin="8">
+                    <TextBlock x:Name="ErrorText" Foreground="#CC0000" FontSize="12"
+                               TextWrapping="Wrap" FontFamily="Consolas, Courier New"/>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
     </Grid>
+
+    <UserControl.Styles>
+        <Style Selector="Button.prev-btn">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="6,3"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="CornerRadius" Value="3"/>
+        </Style>
+        <Style Selector="Button.prev-btn:pointerover">
+            <Setter Property="Background" Value="#E0E0E0"/>
+        </Style>
+        <Style Selector="Button.prev-btn:pressed">
+            <Setter Property="Background" Value="#C8C8C8"/>
+        </Style>
+    </UserControl.Styles>
 </UserControl>
